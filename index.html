@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Walkie - invito</title>
+<style>
+  body { margin: 0; background: #141B2D; color: #fff; font-family: system-ui, sans-serif; text-align: center; }
+  main { max-width: 420px; margin: 0 auto; padding: 48px 24px; }
+  h1 { color: #F2B134; letter-spacing: .2em; margin: 0 0 8px; }
+  p { color: #B8C4E0; line-height: 1.5; }
+  .btn { display: block; margin: 28px auto 12px; padding: 18px; border-radius: 12px; background: #F2B134;
+         color: #141B2D; font-weight: 700; font-size: 18px; text-decoration: none; }
+  .code { font-family: monospace; font-size: 22px; color: #fff; background: #1F2A44; padding: 10px; border-radius: 8px; }
+  .small { font-size: 13px; color: #8A96B3; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <h1>WALKIE</h1>
+  <p id="who">Sei stato invitato in un gruppo Walkie.</p>
+
+  <div id="ok" class="hidden">
+    <a id="open" class="btn" href="#">APRI WALKIE</a>
+    <p class="small">Se non succede niente, l'app Walkie non &egrave; installata su questo telefono:
+      <a id="apk" href="Walkie.apk" style="color:#F2B134">scarica l'app</a>, installala e tocca di nuovo il link.</p>
+    <p class="small">Oppure apri Walkie e scrivi questo codice:</p>
+    <div id="code" class="code"></div>
+  </div>
+
+  <p id="bad" class="hidden">Link non valido: chiedi a chi te l'ha mandato di inviarlo di nuovo.</p>
+</main>
+<script>
+(function () {
+  // #c=CODE&n=NAME  (after '#': never sent to the web server)
+  var h = new URLSearchParams(location.hash.replace(/^#/, ''));
+  var code = (h.get('c') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  var name = (h.get('n') || '').slice(0, 30);
+  if (code.length < 8 || code.length > 40) { document.getElementById('bad').className = ''; return; }
+
+  if (name) document.getElementById('who').textContent = name + ' ti invita nel suo gruppo Walkie.';
+  document.getElementById('code').textContent = code.match(/.{1,4}/g).join('-');
+  document.getElementById('ok').className = '';
+
+  var q = 'c=' + encodeURIComponent(code) + (name ? '&n=' + encodeURIComponent(name) : '');
+  var isAndroid = /Android/i.test(navigator.userAgent);
+  var target = isAndroid
+    ? 'intent://join?' + q + '#Intent;scheme=walkie;package=it.walkietalkie.ptt;end'
+    : 'walkie://join?' + q;
+  var a = document.getElementById('open');
+  a.href = target;
+  // try straight away; if the browser wants a tap, the button is there
+  if (isAndroid) setTimeout(function () { location.href = target; }, 300);
+})();
+</script>
+</body>
+</html>
